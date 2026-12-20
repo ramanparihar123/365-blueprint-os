@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090b10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>365 Blueprint OS</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    /* =========================================================
+       DESIGN TOKENS — Dark Mobile-First Palette (Zero CDN)
+       ========================================================= */
+    :root {
+      --bg: #090b10;
+      --surface: #111520;
+      --card: #161b29;
+      --card-hover: #1d2436;
+      --border: #252d42;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.38);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.38);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --sky-border: rgba(56, 189, 248, 0.38);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+      --rose-border: rgba(251, 113, 133, 0.38);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    body { min-height: 100vh; padding-bottom: 84px; }
+
+    .wrap { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 12px; }
+    .hidden { display: none !important; }
+    .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* =========================================================
+       HEADER & REST TIMER DRAWER
+       ========================================================= */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(9, 11, 16, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hdr-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 0;
+    }
+
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.55);
+      flex: none;
+    }
+
+    h1 { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 0.04em; color: #fff; }
+    .hdr-sub { margin: 1px 0 0; font-size: 11px; color: var(--muted); }
+
+    .drawer {
+      position: sticky;
+      top: 59px;
+      z-index: 25;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      flex-wrap: wrap;
+    }
+
+    .timer-big { font-size: 24px; font-weight: 800; color: var(--amber); line-height: 1.1; }
+
+    /* =========================================================
+       LAYOUT HELPERS & CARDS
+       ========================================================= */
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 7px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row-wrap { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .row-start { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .flex-row { display: flex; align-items: center; gap: 6px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+    }
+
+    .subcard {
+      background: #0b0e15;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+    }
+
+    .card-title { font-size: 13px; font-weight: 800; color: #fff; margin: 0; }
+    .label-caps { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .muted { color: var(--muted); font-size: 11px; }
+
+    /* =========================================================
+       CONTROLS, BUTTONS & INPUTS
+       ========================================================= */
+    button, input, select, textarea { font: inherit; color: inherit; }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    button:active { transform: scale(0.97); }
+    button:hover { background: var(--card-hover); }
+
+    button.primary { background: var(--amber); color: #090b10; border-color: var(--amber); font-weight: 800; }
+    button.primary:hover { background: #fbbf24; }
+    button.amber-soft { background: var(--amber-soft); color: #fcd34d; border-color: var(--amber-border); }
+    button.emerald-soft { background: var(--emerald-soft); color: #6ee7b7; border-color: var(--emerald-border); }
+    button.sky-soft { background: var(--sky-soft); color: #7dd3fc; border-color: var(--sky-border); }
+    button.rose-soft { background: var(--rose-soft); color: #fda4af; border-color: var(--rose-border); }
+    button.active-pill { background: var(--amber); color: #090b10; border-color: var(--amber); font-weight: 800; }
+    button.btn-sm { padding: 6px 9px; font-size: 11px; border-radius: 9px; }
+    button.btn-block { width: 100%; padding: 11px; font-size: 13px; }
+
+    input, select, textarea {
+      width: 100%;
+      min-width: 0;
+      background: #0b0e15;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.16);
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+
+    /* =========================================================
+       DAY PILLS & FIT-TO-SCREEN SET ROWS
+       ========================================================= */
+    .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .pills::-webkit-scrollbar { display: none; }
+    .pills button { flex: none; }
+
+    .set-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr) 34px 34px; gap: 6px; align-items: center; }
+    .set-row.set-done input { border-color: var(--emerald-border); background: rgba(16, 185, 129, 0.08); color: #6ee7b7; }
+    .set-check-btn { padding: 7px 0; text-align: center; font-size: 12px; color: var(--muted); }
+    .set-check-btn.checked { background: var(--emerald-soft); border-color: var(--emerald-border); color: #6ee7b7; }
+    .set-badge { font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; }
+    .set-row input { padding: 8px 8px; font-size: 12px; text-align: center; }
+    .set-timer-btn { padding: 7px 0; text-align: center; color: #fcd34d; font-size: 12px; }
+    .ex-num { color: var(--amber); font-weight: 800; margin-right: 4px; }
+    .hint-line { font-size: 10.5px; color: var(--emerald); margin-top: 3px; }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+    .badge-emerald { background: var(--emerald-soft); color: #6ee7b7; border: 1px solid var(--emerald-border); }
+    .badge-amber { background: var(--amber-soft); color: #fcd34d; border: 1px solid var(--amber-border); }
+
+    /* =========================================================
+       PROGRESS BARS & SEGMENTED CONTROL
+       ========================================================= */
+    .bar-track { height: 10px; background: #0b0e15; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    .seg { display: inline-flex; background: #0b0e15; border: 1px solid var(--border); border-radius: 11px; padding: 2px; gap: 2px; }
+    .seg button { border: none; background: transparent; color: var(--muted); padding: 5px 9px; font-size: 11px; border-radius: 8px; }
+    .seg button.active-pill { background: var(--amber); color: #090b10; }
+
+    /* =========================================================
+       BOTTOM NAVIGATION
+       ========================================================= */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(9, 11, 16, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-grid { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; padding: 6px 4px; }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 2px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      border-radius: 11px;
+    }
+    .nav-btn .ico { font-size: 14px; line-height: 1; }
+    .nav-btn.active { background: var(--amber-soft); color: var(--amber); font-weight: 800; }
+
+    /* =========================================================
+       ERROR BANNER, MODAL, TOAST & PDF NOTES
+       ========================================================= */
+    .err-banner {
+      margin-bottom: 10px;
+      background: #3b0d16;
+      border: 1px solid var(--rose);
+      color: #fecdd3;
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      font-size: 12px;
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 640px) {
+      .backdrop { align-items: center; padding: 16px; }
+      .modal { border-radius: 20px !important; }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-hdr { display: flex; align-items: center; justify-content: space-between; padding: 13px 15px; border-bottom: 1px solid var(--border); }
+    .modal-body { padding: 14px 15px; overflow-y: auto; }
+
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      background: var(--amber);
+      color: #090b10;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    pre.pdf-notes {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 11px;
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Header -->
+  <header>
+    <div class="wrap hdr-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div style="min-width:0;">
+          <h1 class="truncate">365 BLUEPRINT OS</h1>
+          <p id="headerSub" class="hdr-sub truncate">7-Day Master Logbook • Veg Fuel • Posture Reset</p>
+        </div>
+      </div>
+      <button type="button" id="hdrTimerBtn" class="amber-soft mono" onclick="toggleTimerDrawer()">
+        ⏱ <span id="timerLabel">Rest</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Collapsible Rest Timer Drawer -->
+  <div id="timerDrawer" class="drawer hidden">
+    <div class="wrap drawer-inner">
+      <div>
+        <div class="label-caps">Rest Timer</div>
+        <div id="timerDisplay" class="timer-big mono">01:30</div>
+      </div>
+      <div class="flex-row" style="flex-wrap:wrap;">
+        <button type="button" class="btn-sm" onclick="startRestTimer(60)">60s</button>
+        <button type="button" class="btn-sm" onclick="startRestTimer(90)">90s</button>
+        <button type="button" class="btn-sm" onclick="startRestTimer(120)">120s</button>
+        <button type="button" class="btn-sm rose-soft" onclick="stopRestTimer()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="wrap" style="padding-top:12px;">
+    <!-- Global Runtime Error Guard Banner -->
+    <div id="errorBanner" class="err-banner hidden">
+      <div class="row-start">
+        <div style="min-width:0;">
+          <strong style="color:#fda4af;">Runtime Guard Caught an Error</strong>
+          <div id="errorMsg" class="mono" style="margin-top:4px;word-break:break-word;font-size:11px;"></div>
+        </div>
+        <button type="button" class="btn-sm rose-soft" onclick="document.getElementById('errorBanner').classList.add('hidden')">✕</button>
+      </div>
+      <div class="flex-row" style="margin-top:8px;flex-wrap:wrap;">
+        <button type="button" class="btn-sm" onclick="copyDebugState()">Copy Debug State</button>
+        <button type="button" class="btn-sm amber-soft" onclick="exportBackupJSON()">Export JSON Backup</button>
+      </div>
+    </div>
+
+    <section id="viewWorkout" class="stack"></section>
+    <section id="viewFuel" class="stack hidden"></section>
+    <section id="viewInsights" class="stack hidden"></section>
+    <section id="viewBody" class="stack hidden"></section>
+    <section id="viewPlan" class="stack hidden"></section>
+    <section id="viewGuide" class="stack hidden"></section>
+  </main>
+
+  <!-- Fixed 6-Tab Bottom Nav -->
+  <nav>
+    <div class="nav-grid">
+      <button type="button" class="nav-btn active" data-tab="workout" onclick="switchView('workout')">
+        <span class="ico">🏋️</span><span>Workout</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="fuel" onclick="switchView('fuel')">
+        <span class="ico">💧</span><span>Fuel</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="insights" onclick="switchView('insights')">
+        <span class="ico">📈</span><span>Insights</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="body" onclick="switchView('body')">
+        <span class="ico">📏</span><span>Body</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="plan" onclick="switchView('plan')">
+        <span class="ico">📝</span><span>Plan</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="guide" onclick="switchView('guide')">
+        <span class="ico">🧭</span><span>Guide</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Reusable Modal -->
+  <div id="modalBackdrop" class="backdrop hidden" onclick="if(event.target===this)closeModal()">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-hdr">
+        <strong id="modalTitle" style="font-size:13px;color:#fff;">Modal</strong>
+        <button type="button" class="btn-sm" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         CONSTANTS, SCHEMA v6 & 7-DAY MASTER TRAINING LOGBOOK
+         ========================================================= */
+      const STORAGE_KEY = 'blueprint_365_os_schema_v6';
+      const SCHEMA_VERSION = 6;
+
+      const DEFAULT_DAYS = [
+        {
+          id: 'day1_upper_a',
+          label: 'Day 1 • Upper A (Mon)',
+          focus: 'Upper Chest, Mid-Back/Rhomboids (C-curve fix), Lats, Biceps Long Head, Triceps & Traps',
+          exercises: [
+            { id: 'd1_1', name: 'Incline DB / Machine Press', muscle: 'Upper Chest, Front Delts', sets: 3, reps: '6–10', rir: '2', tempo: 'MC' },
+            { id: 'd1_2', name: 'Chest-Supported Row', muscle: 'Mid-Back, Rhomboids', sets: 3, reps: '8–12', rir: '1–2', tempo: 'MC' },
+            { id: 'd1_3', name: 'Neutral-Grip Lat Pulldown', muscle: 'Lats (Width)', sets: 3, reps: '8–12', rir: '1–2', tempo: 'MC' },
+            { id: 'd1_4', name: 'Incline Dumbbell Curl', muscle: 'Biceps Long Head (Peak)', sets: 2, reps: '10–15', rir: '1', tempo: 'MC' },
+            { id: 'd1_5', name: 'Cable Rope Pushdown', muscle: 'Triceps Lateral/Medial', sets: 2, reps: '10–15', rir: '1', tempo: 'MC' },
+            { id: 'd1_6', name: 'Dumbbell / Cable Shrugs', muscle: 'Upper Traps (3s pause)', sets: 3, reps: '10–15', rir: '2', tempo: 'MC' }
+          ]
+        },
+        {
+          id: 'day2_tue_off',
+          label: 'Day 2 • OFF / Fast (Tue)',
+          focus: 'ZERO LIFTING — Water + pinch of salt/electrolytes, 20–30 min easy walk + 5 min thoracic/chest stretch',
+          exercises: [
+            { id: 'd2_1', name: 'Easy Walk + Thoracic Doorway Stretch', muscle: 'Active Recovery & Fasting', sets: 1, reps: '20–30 min', rir: '—', tempo: 'Easy' }
+          ]
+        },
+        {
+          id: 'day3_lower_a',
+          label: 'Day 3 • Lower A (Wed)',
+          focus: 'Quads, Gluteus Maximus (fixes thin glutes), Hamstrings, Calves & Neck Posture',
+          exercises: [
+            { id: 'd3_1', name: 'Hack Squat / Smith Squat', muscle: 'Quads, Glutes', sets: 3, reps: '6–10', rir: '2', tempo: 'MC' },
+            { id: 'd3_2', name: 'Barbell / Machine Hip Thrust', muscle: 'Gluteus Maximus', sets: 3, reps: '8–12', rir: '1–2', tempo: 'MC' },
+            { id: 'd3_3', name: 'Leg Extension Machine', muscle: 'Rectus Femoris (Quads)', sets: 3, reps: '12–15', rir: '1', tempo: 'MC' },
+            { id: 'd3_4', name: 'Seated Leg Curl Machine', muscle: 'Hamstrings', sets: 2, reps: '10–15', rir: '1', tempo: 'MC' },
+            { id: 'd3_5', name: 'Standing Calf Raise', muscle: 'Gastrocnemius (Upper Calf)', sets: 4, reps: '10–15', rir: '1', tempo: 'MC' },
+            { id: 'd3_6', name: 'Chin Tucks + Neck Control', muscle: 'Deep Neck Flexors (Light)', sets: 2, reps: '15–20', rir: '3', tempo: 'MC' }
+          ]
+        },
+        {
+          id: 'day4_push_b',
+          label: 'Day 4 • Push B (Thu)',
+          focus: 'Mid/Lower Chest, Lateral Delts (Width), Triceps Long Head & Deep Core (Pelvic Control)',
+          exercises: [
+            { id: 'd4_1', name: 'Flat Machine Chest Press', muscle: 'Mid/Lower Chest, Triceps', sets: 3, reps: '6–10', rir: '1–2', tempo: 'MC' },
+            { id: 'd4_2', name: 'Pec Deck / Cable Chest Fly', muscle: 'Chest Adduction / Stretch', sets: 3, reps: '12–15', rir: '1', tempo: 'MC' },
+            { id: 'd4_3', name: 'Cable Lateral Raises', muscle: 'Side Delts (Width)', sets: 4, reps: '12–20', rir: '1', tempo: 'MC' },
+            { id: 'd4_4', name: 'Overhead Cable Extension', muscle: 'Triceps Long Head', sets: 3, reps: '10–15', rir: '1', tempo: 'MC' },
+            { id: 'd4_5', name: 'Dead Bug (Slow Exhale)', muscle: 'Deep Core / Belly-In Fix', sets: 3, reps: '12–15', rir: '2', tempo: 'MC' }
+          ]
+        },
+        {
+          id: 'day5_pull_b',
+          label: 'Day 5 • Pull B (Fri)',
+          focus: 'Mid-Back, Lats, Rear Delts (C-curve fix), Biceps Short Head & Brachialis',
+          exercises: [
+            { id: 'd5_1', name: 'Seated Cable Row (1s pause)', muscle: 'Mid-Back, Lats', sets: 3, reps: '8–12', rir: '1–2', tempo: 'MC' },
+            { id: 'd5_2', name: 'Single-Arm DB Row / Pulldown', muscle: 'Lats (per side)', sets: 3, reps: '10–12', rir: '1–2', tempo: 'MC' },
+            { id: 'd5_3', name: 'Reverse Pec Deck / Face Pull', muscle: 'Rear Delts, Lower Traps', sets: 4, reps: '15–20', rir: '1', tempo: 'MC' },
+            { id: 'd5_4', name: 'Preacher Curl Machine', muscle: 'Biceps Short Head (Width)', sets: 3, reps: '10–15', rir: '1', tempo: 'MC' },
+            { id: 'd5_5', name: 'Hammer Curls (Rope / DB)', muscle: 'Brachialis, Forearms', sets: 2, reps: '10–15', rir: '1', tempo: 'MC' }
+          ]
+        },
+        {
+          id: 'day6_lower_b',
+          label: 'Day 6 • Lower B (Sat)',
+          focus: 'Hamstrings, Glutes (Max & Medius), Soleus & Abs',
+          exercises: [
+            { id: 'd6_1', name: 'Romanian Deadlift (RDL)', muscle: 'Hamstrings, Glutes', sets: 3, reps: '6–10', rir: '2', tempo: 'MC' },
+            { id: 'd6_2', name: 'Leg Press (Feet High & Wide)', muscle: 'Glutes, Hamstrings, Quads', sets: 3, reps: '10–12', rir: '1–2', tempo: 'MC' },
+            { id: 'd6_3', name: 'Seated Hip Abduction', muscle: 'Gluteus Medius (Side Hip)', sets: 3, reps: '12–15', rir: '1', tempo: 'MC' },
+            { id: 'd6_4', name: 'Seated Calf Raise', muscle: 'Soleus (Lower Calf)', sets: 4, reps: '12–20', rir: '1', tempo: 'MC' },
+            { id: 'd6_5', name: 'Cable Crunch (Kneeling)', muscle: 'Rectus Abdominis (Abs)', sets: 3, reps: '12–15', rir: '1', tempo: 'MC' }
+          ]
+        },
+        {
+          id: 'day7_sun_rest',
+          label: 'Day 7 • Rest (Sun)',
+          focus: '20–30 min easy walk, light hip-flexor & chest stretching, weekly meal prep',
+          exercises: [
+            { id: 'd7_1', name: 'Mobility Walk + Hip-Flexor/Chest Stretch', muscle: 'Recovery & Prep', sets: 1, reps: '20–30 min', rir: '—', tempo: 'Easy' }
+          ]
+        }
+      ];
+
+      /* Exact 14 Everyday Vegetarian Meal Presets */
+      const DEFAULT_PRESETS = [
+        { id: 'm1', name: 'Banana + honey + 1 khajoor', protein: 2, calories: 175 },
+        { id: 'm2', name: '1 scoop whey', protein: 24, calories: 120 },
+        { id: 'm3', name: '150g shakargand + milk', protein: 10, calories: 310 },
+        { id: 'm4', name: '1 roti + sabzi + 1 milk', protein: 12, calories: 350 },
+        { id: 'm5', name: '3 multigrain roti + sabzi + dahi', protein: 18, calories: 490 },
+        { id: 'm6', name: 'Guava / papaya', protein: 2, calories: 75 },
+        { id: 'm7', name: '25g chana', protein: 5, calories: 90 },
+        { id: 'm8', name: '25g peanuts', protein: 6, calories: 145 },
+        { id: 'm9', name: 'Mix soup', protein: 2, calories: 70 },
+        { id: 'm10', name: 'Khichdi', protein: 15, calories: 360 },
+        { id: 'm11', name: 'Veg salad + 100g paneer dressing', protein: 22, calories: 320 },
+        { id: 'm12', name: 'Haldi milk', protein: 8, calories: 140 },
+        { id: 'm13', name: '1 dry-fruit laddu', protein: 3, calories: 135 },
+        { id: 'm14', name: '3 roti + sabzi', protein: 12, calories: 380 }
+      ];
+
+      const DEFAULT_PDF_SCHEDULE_TEXT = [
+        '7-DAY MASTER TRAINING LOGBOOK (8–12 Week Fixed Plan)',
+        'Posture-First • Glute & Back Balanced • Fasting-Friendly',
+        '',
+        '12-Week Execution Rules:',
+        '• Weeks 1–2: Lock in exact seat settings and starting weights.',
+        '• Weeks 3–4: Add +1 rep per working set with controlled 2s lowers.',
+        '• Weeks 5–6: Hit top of rep range? Bump weight up by +2.5 kg next session.',
+        '• Week 7: Optional Deload (cut sets in half) if joints feel beat up; otherwise keep climbing to Week 12.',
+        '',
+        'Tempo & Recovery Notes:',
+        '• MC = Moderate Control (2s down, 1s pause, 1s up).',
+        '• Day 1 (Mon) Upper A: Rest 2–3 min on Press/Rows; 60–90s on curls, pushdowns, shrugs.',
+        '• Day 2 (Tue) OFF / Fast: Water + pinch of salt/electrolytes, 20–30 min walk, 5 min stretch.',
+        '• Day 3 (Wed) Lower A & Day 4 (Thu) Push B: Dead Bugs lower back flat; Hip Thrusts 1s pause.',
+        '• Day 5 (Fri) Pull B & Day 6 (Sat) Lower B: 1s squeeze on rows; RDL + high/wide leg press.',
+        '• Day 7 (Sun) Rest & Mobility: Walk, hip-flexor/chest stretch, weekly meal prep.'
+      ].join('\n');
+
+      /* =========================================================
+         UTILITIES & GLOBAL ERROR GUARD
+         ========================================================= */
+      function todayISO() {
+        const d = new Date();
+        return d.getFullYear() + '-' +
+          String(d.getMonth() + 1).padStart(2, '0') + '-' +
+          String(d.getDate()).padStart(2, '0');
+      }
+
+      function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+      function esc(str) {
+        return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function showError(msg) {
+        const banner = document.getElementById('errorBanner');
+        const el = document.getElementById('errorMsg');
+        if (banner && el) {
+          el.textContent = String(msg || 'Unknown runtime error');
+          banner.classList.remove('hidden');
+        }
+      }
+
+      window.addEventListener('error', function (e) {
+        showError((e.message || 'Script error') + (e.lineno ? ' (line ' + e.lineno + ')' : ''));
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        showError(e.reason && e.reason.message ? e.reason.message : String(e.reason));
+      });
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 1900);
+      }
+
+      /* =========================================================
+         STATE MANAGEMENT & SAFE SCHEMA MIGRATION
+         ========================================================= */
+      function createDefaultState() {
+        const t = todayISO();
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          activeTab: 'workout',
+          selectedDayId: 'day1_upper_a',
+          selectedDate: t,
+          lastKnownSystemDate: t,
+          insightRange: '7d',
+          bodyUnit: 'cm',
+          days: deepClone(DEFAULT_DAYS),
+          workoutLogs: {},
+          fuelTargets: { protein: 125, calories: 2150, waterMl: 3000 },
+          fuelPresets: deepClone(DEFAULT_PRESETS),
+          fuelLogs: {},
+          supplementsList: [
+            { id: 'sup1', name: 'Creatine (5g)' },
+            { id: 'sup2', name: 'Vitamin D3 / Multivitamin' }
+          ],
+          bodyLogs: [],
+          guideScheduleNotes: DEFAULT_PDF_SCHEDULE_TEXT
+        };
+      }
+
+      function mergeSchema(rawObj) {
+        const base = createDefaultState();
+        if (!rawObj || typeof rawObj !== 'object') return base;
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          activeTab: typeof rawObj.activeTab === 'string' ? rawObj.activeTab : base.activeTab,
+          selectedDayId: typeof rawObj.selectedDayId === 'string' ? rawObj.selectedDayId : base.selectedDayId,
+          selectedDate: typeof rawObj.selectedDate === 'string' ? rawObj.selectedDate : base.selectedDate,
+          lastKnownSystemDate: typeof rawObj.lastKnownSystemDate === 'string' ? rawObj.lastKnownSystemDate : base.lastKnownSystemDate,
+          insightRange: ['7d', '30d', '90d'].includes(rawObj.insightRange) ? rawObj.insightRange : base.insightRange,
+          bodyUnit: rawObj.bodyUnit === 'in' ? 'in' : 'cm',
+          days: Array.isArray(rawObj.days) && rawObj.days.length ? rawObj.days : base.days,
+          workoutLogs: rawObj.workoutLogs && typeof rawObj.workoutLogs === 'object' ? rawObj.workoutLogs : {},
+          fuelTargets: Object.assign({}, base.fuelTargets, rawObj.fuelTargets || {}),
+          fuelPresets: Array.isArray(rawObj.fuelPresets) && rawObj.fuelPresets.length ? rawObj.fuelPresets : base.fuelPresets,
+          fuelLogs: rawObj.fuelLogs && typeof rawObj.fuelLogs === 'object' ? rawObj.fuelLogs : {},
+          supplementsList: Array.isArray(rawObj.supplementsList) ? rawObj.supplementsList : base.supplementsList,
+          bodyLogs: Array.isArray(rawObj.bodyLogs) ? rawObj.bodyLogs : [],
+          guideScheduleNotes: typeof rawObj.guideScheduleNotes === 'string' ? rawObj.guideScheduleNotes : base.guideScheduleNotes
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          return mergeSchema(JSON.parse(raw));
+        } catch (err) {
+          showError('Could not parse saved data: ' + err.message);
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showError('Failed to save to localStorage: ' + err.message);
+        }
+      }
+
+      function syncDailyDateIfRolledOver() {
+        try {
+          const now = todayISO();
+          if (state.lastKnownSystemDate !== now) {
+            if (state.selectedDate === state.lastKnownSystemDate) {
+              state.selectedDate = now;
+            }
+            state.lastKnownSystemDate = now;
+            saveState();
+            return true;
+          }
+        } catch (err) {
+          showError('Date sync error: ' + err.message);
+        }
+        return false;
+      }
+
+      /* =========================================================
+         CLIPBOARD, EXPORT & IMPORT
+         ========================================================= */
+      window.copyDebugState = function () {
+        try {
+          const text = JSON.stringify(state, null, 2);
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Debug state copied');
+        } catch (err) {
+          showError('Copy failed: ' + err.message);
+        }
+      };
+
+      window.exportBackupJSON = function () {
+        try {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = '365-blueprint-os-' + todayISO() + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('JSON backup exported');
+        } catch (err) {
+          showError('Export failed: ' + err.message);
+        }
+      };
+
+      window.openImportModal = function () {
+        openModal('Import JSON Backup', `
+          <div class="stack">
+            <p class="muted" style="margin:0;">Paste your exported 365 Blueprint OS JSON below or select a <code>.json</code> file. Current data will be merged safely via schema v6.</p>
+            <input type="file" accept=".json,application/json" onchange="handleImportFile(event)" />
+            <textarea id="importJsonArea" rows="6" placeholder='{"schemaVersion":6,...}' class="mono" style="font-size:11px;"></textarea>
+            <button type="button" class="primary btn-block" onclick="applyImportJSON()">Restore Backup</button>
+          </div>
+        `);
+      };
+
+      window.handleImportFile = function (e) {
+        try {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const area = document.getElementById('importJsonArea');
+            if (area) area.value = String(ev.target.result || '');
+          };
+          reader.readAsText(file);
+        } catch (err) {
+          showError('File read error: ' + err.message);
+        }
+      };
+
+      window.applyImportJSON = function () {
+        try {
+          const area = document.getElementById('importJsonArea');
+          const raw = area ? area.value.trim() : '';
+          if (!raw) { showToast('Paste JSON first'); return; }
+          state = mergeSchema(JSON.parse(raw));
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('Backup restored');
+        } catch (err) {
+          showError('Invalid JSON backup: ' + err.message);
+        }
+      };
+
+      /* =========================================================
+         REST TIMER (Web Audio API Beep)
+         ========================================================= */
+      let timerInterval = null;
+      let timerSeconds = 90;
+
+      function updateTimerUI() {
+        const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+        const s = String(timerSeconds % 60).padStart(2, '0');
+        const disp = document.getElementById('timerDisplay');
+        const lbl = document.getElementById('timerLabel');
+        if (disp) disp.textContent = m + ':' + s;
+        if (lbl) lbl.textContent = timerInterval && timerSeconds > 0 ? m + ':' + s : 'Rest';
+      }
+
+      function playBeep() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = 880;
+          gain.gain.value = 0.12;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          setTimeout(function () { osc.stop(); ctx.close(); }, 260);
+        } catch (e) {}
+      }
+
+      window.toggleTimerDrawer = function () {
+        const d = document.getElementById('timerDrawer');
+        if (d) d.classList.toggle('hidden');
+      };
+
+      window.startRestTimer = function (sec) {
+        clearInterval(timerInterval);
+        timerSeconds = Number(sec) || 90;
+        const d = document.getElementById('timerDrawer');
+        if (d) d.classList.remove('hidden');
+        updateTimerUI();
+        timerInterval = setInterval(function () {
+          timerSeconds -= 1;
+          if (timerSeconds <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerSeconds = 0;
+            updateTimerUI();
+            playBeep();
+            showToast('Rest complete!');
+            return;
+          }
+          updateTimerUI();
+        }, 1000);
+      };
+
+      window.stopRestTimer = function () {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerSeconds = 90;
+        updateTimerUI();
+      };
+
+      /* =========================================================
+         MODAL HELPERS (Escape + Backdrop Close)
+         ========================================================= */
+      function openModal(title, html) {
+        const t = document.getElementById('modalTitle');
+        const b = document.getElementById('modalBody');
+        const bd = document.getElementById('modalBackdrop');
+        if (t) t.textContent = title;
+        if (b) b.innerHTML = html;
+        if (bd) bd.classList.remove('hidden');
+      }
+
+      window.closeModal = function () {
+        const bd = document.getElementById('modalBackdrop');
+        if (bd) bd.classList.add('hidden');
+      };
+
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+      /* =========================================================
+         NAVIGATION
+         ========================================================= */
+      window.switchView = function (tab) {
+        try {
+          syncDailyDateIfRolledOver();
+          state.activeTab = tab;
+          saveState();
+          ['workout', 'fuel', 'insights', 'body', 'plan', 'guide'].forEach(function (k) {
+            const sec = document.getElementById('view' + k.charAt(0).toUpperCase() + k.slice(1));
+            if (sec) sec.classList.toggle('hidden', k !== tab);
+          });
+          document.querySelectorAll('.nav-btn').forEach(function (btn) {
+            btn.classList.toggle('active', btn.dataset.tab === tab);
+          });
+          renderAll();
+        } catch (err) {
+          showError('Tab switch error: ' + err.message);
+        }
+      };
+
+      function renderAll() {
+        try {
+          const day = getDayObj();
+          const hdrSub = document.getElementById('headerSub');
+          if (hdrSub && day) {
+            hdrSub.textContent = state.selectedDate + ' • ' + day.label;
+          }
+          renderWorkout();
+          renderFuel();
+          renderInsights();
+          renderBody();
+          renderPlan();
+          renderGuide();
+        } catch (err) {
+          showError('Render error: ' + err.message);
+        }
+      }
+
+      /* =========================================================
+         1. WORKOUT TAB + PROGRESSIVE OVERLOAD ENGINE
+         ========================================================= */
+      function getDayObj() {
+        return state.days.find(function (d) { return d.id === state.selectedDayId; }) || state.days[0];
+      }
+
+      function ensureExerciseSets(date, ex) {
+        if (!state.workoutLogs[date]) state.workoutLogs[date] = {};
+        if (!Array.isArray(state.workoutLogs[date][ex.id])) state.workoutLogs[date][ex.id] = [];
+        const target = Math.max(1, Number(ex.sets) || 3);
+        while (state.workoutLogs[date][ex.id].length < target) {
+          state.workoutLogs[date][ex.id].push({ kg: '', reps: '', done: false });
+        }
+        return state.workoutLogs[date][ex.id];
+      }
+
+      function getPreviousHint(exId, currentDate) {
+        const dates = Object.keys(state.workoutLogs).filter(function (d) { return d < currentDate; }).sort().reverse();
+        for (let i = 0; i < dates.length; i++) {
+          const d = dates[i];
+          const rows = state.workoutLogs[d] && state.workoutLogs[d][exId];
+          if (Array.isArray(rows)) {
+            const filled = rows.filter(function (r) { return r && (r.kg !== '' || r.reps !== ''); });
+            if (filled.length) {
+              return 'Prev (' + d + '): ' + filled.map(function (r, idx) {
+                return 'S' + (idx + 1) + ':' + (r.kg || 0) + '×' + (r.reps || 0);
+              }).join(' ');
+            }
+          }
+        }
+        return 'No prior log yet';
+      }
+
+      function parseRepRange(repStr) {
+        const nums = String(repStr || '').match(/\d+/g);
+        if (!nums || !nums.length) return { min: 8, max: 12 };
+        if (nums.length === 1) return { min: Number(nums[0]), max: Number(nums[0]) };
+        return { min: Number(nums[0]), max: Number(nums[1]) };
+      }
+
+      function getOverloadSuggestion(ex, currentDate) {
+        const dates = Object.keys(state.workoutLogs).filter(function (d) { return d < currentDate; }).sort().reverse();
+        for (let i = 0; i < dates.length; i++) {
+          const rows = state.workoutLogs[dates[i]] && state.workoutLogs[dates[i]][ex.id];
+          if (!Array.isArray(rows)) continue;
+          const filled = rows.filter(function (r) { return r && r.reps !== '' && !Number.isNaN(Number(r.reps)); });
+          if (!filled.length) continue;
+
+          const range = parseRepRange(ex.reps);
+          const targetSets = Math.max(1, Number(ex.sets) || 3);
+          const repsList = filled.map(function (r) { return Number(r.reps) || 0; });
+          const maxKg = Math.max.apply(null, filled.map(function (r) { return Number(r.kg) || 0; }));
+          const allHitTop = filled.length >= targetSets && repsList.every(function (r) { return r >= range.max; });
+          const anyBelowMin = repsList.some(function (r) { return r < range.min; });
+
+          if (allHitTop) {
+            const isIso = /raise|abduction|kickback|curl|pushdown|face pull|fly/i.test(ex.name);
+            const bump = isIso ? 1 : 2.5;
+            const nextKg = maxKg > 0 ? (maxKg + bump) + ' kg' : 'weight';
+            return { text: 'Great last session! Ready to increase weight → try ' + nextKg + '.', tone: 'emerald' };
+          }
+          if (anyBelowMin) {
+            return { text: 'Hold ' + (maxKg > 0 ? maxKg + ' kg' : 'weight') + ' and build reps to ' + range.min + '+ with clean tempo.', tone: 'amber' };
+          }
+          return { text: 'Solid work! Keep ' + (maxKg > 0 ? maxKg + ' kg' : 'weight') + ' & aim for +1 rep per set (target ' + range.max + ').', tone: 'sky' };
+        }
+        return null;
+      }
+
+      function renderWorkout() {
+        const el = document.getElementById('viewWorkout');
+        if (!el) return;
+        const day = getDayObj();
+        const date = state.selectedDate || todayISO();
+        const isToday = date === todayISO();
+
+        const dayPills = state.days.map(function (d) {
+          return '<button type="button" class="btn-sm ' + (d.id === day.id ? 'active-pill' : '') + '" onclick="selectDay(\'' + esc(d.id) + '\')">' + esc(d.label) + '</button>';
+        }).join('');
+
+        const cards = day.exercises.map(function (ex, idx) {
+          const rows = ensureExerciseSets(date, ex);
+          const hint = getPreviousHint(ex.id, date);
+          const sug = getOverloadSuggestion(ex, date);
+          const sugColor = sug
+            ? (sug.tone === 'emerald' ? '#6ee7b7' : sug.tone === 'amber' ? '#fcd34d' : '#7dd3fc')
+            : '';
+          const sugHtml = sug
+            ? '<div style="font-size:10.5px;font-weight:700;color:' + sugColor + ';margin-top:2px;">💡 ' + esc(sug.text) + '</div>'
+            : '';
+
+          const setRowsHtml = rows.slice(0, Math.max(1, Number(ex.sets) || 3)).map(function (r, sIdx) {
+            const isDone = Boolean(r.done);
+            return `
+              <div class="set-row ${isDone ? 'set-done' : ''}">
+                <span class="set-badge mono">S${sIdx + 1}</span>
+                <input type="number" step="0.5" inputmode="decimal" placeholder="kg" value="${esc(r.kg)}"
+                  onchange="updateSet('${esc(ex.id)}', ${sIdx}, 'kg', this.value)"
+                  onblur="updateSet('${esc(ex.id)}', ${sIdx}, 'kg', this.value)" />
+                <input type="number" inputmode="numeric" placeholder="reps" value="${esc(r.reps)}"
+                  onchange="updateSet('${esc(ex.id)}', ${sIdx}, 'reps', this.value)"
+                  onblur="updateSet('${esc(ex.id)}', ${sIdx}, 'reps', this.value)" />
+                <button type="button" class="set-check-btn ${isDone ? 'checked' : ''}" title="Mark set done" onclick="toggleSetDone('${esc(ex.id)}', ${sIdx})">${isDone ? '✓' : '○'}</button>
+                <button type="button" class="set-timer-btn" title="Start 90s rest" onclick="startRestTimer(90)">⏱</button>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="card stack-sm">
+              <div class="row-start">
+                <div style="min-width:0;">
+                  <div style="font-size:13.5px;font-weight:800;color:#fff;line-height:1.3;">
+                    <span class="ex-num">${idx + 1}.</span>${esc(ex.name)}
+                  </div>
+                  <div class="muted" style="margin-top:2px;">
+                    ${esc(ex.muscle)} • ${esc(ex.sets)}×${esc(ex.reps)} • RIR ${esc(ex.rir)} • ${esc(ex.tempo)}
+                  </div>
+                  <div class="hint-line truncate">${esc(hint)}</div>
+                  ${sugHtml}
+                </div>
+                <div class="flex-row" style="flex:none;">
+                  <button type="button" class="btn-sm sky-soft" onclick="openVideoModal('${esc(ex.id)}')">YT</button>
+                  <button type="button" class="btn-sm" onclick="openWorkoutEditModal('${esc(day.id)}', '${esc(ex.id)}')">Edit</button>
+                </div>
+              </div>
+              <div class="stack-sm" style="margin-top:4px;">${setRowsHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        el.innerHTML = `
+          <div class="card stack-sm">
+            <div class="row-wrap">
+              <div class="flex-row" style="flex:1;min-width:0;">
+                <input type="date" value="${esc(date)}" onchange="changeSelectedDate(this.value)" style="max-width:155px;padding:7px 9px;font-size:12px;" />
+                ${isToday
+                  ? '<span class="badge badge-emerald">Today</span>'
+                  : '<button type="button" class="btn-sm amber-soft" onclick="changeSelectedDate(\'' + todayISO() + '\')">Today</button>'}
+              </div>
+              <button type="button" class="btn-sm primary" onclick="openAddExerciseModal('${esc(day.id)}')">+ Exercise</button>
+            </div>
+            <div class="pills">${dayPills}</div>
+            <div class="muted">${esc(day.focus)}</div>
+          </div>
+          ${cards}
+        `;
+      }
+
+      window.selectDay = function (dayId) { state.selectedDayId = dayId; saveState(); renderAll(); };
+      window.changeSelectedDate = function (val) { if (!val) return; state.selectedDate = val; saveState(); renderAll(); };
+
+      window.updateSet = function (exId, sIdx, field, val) {
+        try {
+          const day = getDayObj();
+          const ex = day.exercises.find(function (x) { return x.id === exId; });
+          if (!ex) return;
+          const rows = ensureExerciseSets(state.selectedDate, ex);
+          if (!rows[sIdx]) rows[sIdx] = { kg: '', reps: '', done: false };
+          rows[sIdx][field] = val;
+          saveState();
+        } catch (err) {
+          showError('Set update error: ' + err.message);
+        }
+      };
+
+      window.toggleSetDone = function (exId, sIdx) {
+        try {
+          const day = getDayObj();
+          const ex = day.exercises.find(function (x) { return x.id === exId; });
+          if (!ex) return;
+          const rows = ensureExerciseSets(state.selectedDate, ex);
+          if (!rows[sIdx]) rows[sIdx] = { kg: '', reps: '', done: false };
+          rows[sIdx].done = !rows[sIdx].done;
+          saveState();
+          renderWorkout();
+          if (rows[sIdx].done) {
+            startRestTimer(90);
+            showToast('Set ' + (sIdx + 1) + ' done — 90s rest started');
+          }
+        } catch (err) {
+          showError('Set toggle error: ' + err.message);
+        }
+      };
+
+      window.openVideoModal = function (exId) {
+        let found = null;
+        for (let i = 0; i < state.days.length; i++) {
+          const match = state.days[i].exercises.find(function (x) { return x.id === exId; });
+          if (match) { found = match; break; }
+        }
+        if (!found) return;
+        const q = encodeURIComponent(found.name + ' proper form cues');
+        openModal('Form Cues • ' + found.name, `
+          <div class="stack">
+            <div class="subcard stack-sm" style="font-size:12px;">
+              <strong style="color:var(--amber);">Execution Checklist</strong>
+              <div>• Control eccentric tempo (${esc(found.tempo)}); avoid momentum.</div>
+              <div>• Leave ${esc(found.rir)} reps in reserve (RIR) on working sets.</div>
+              <div>• Keep ribs stacked over pelvis; avoid excessive lower-back arch.</div>
+            </div>
+            <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener"
+              style="display:block;text-align:center;padding:11px;border-radius:11px;background:var(--sky);color:#090b10;font-weight:800;text-decoration:none;">
+              Open YouTube Form Search ↗
+            </a>
+          </div>
+        `);
+      };
+
+      /* STRICT RULE: NO DELETE BUTTON IN WORKOUT EDIT MODAL */
+      window.openWorkoutEditModal = function (dayId, exId) {
+        const day = state.days.find(function (d) { return d.id === dayId; });
+        const ex = day && day.exercises.find(function (x) { return x.id === exId; });
+        if (!ex) return;
+        openModal('Edit Exercise', `
+          <form class="stack" onsubmit="saveExerciseEdit(event, '${esc(dayId)}', '${esc(exId)}')">
+            <div><label>Exercise Name</label><input name="name" required value="${esc(ex.name)}" /></div>
+            <div class="grid-2">
+              <div><label>Muscle / Swap Tag</label><input name="muscle" value="${esc(ex.muscle)}" /></div>
+              <div><label>Sets</label><input type="number" name="sets" min="1" max="8" value="${esc(ex.sets)}" /></div>
+            </div>
+            <div class="grid-3">
+              <div><label>Reps</label><input name="reps" value="${esc(ex.reps)}" /></div>
+              <div><label>RIR</label><input name="rir" value="${esc(ex.rir)}" /></div>
+              <div><label>Tempo</label><input name="tempo" value="${esc(ex.tempo)}" /></div>
+            </div>
+            <div class="subcard" style="border-color:var(--amber-border);background:var(--amber-soft);font-size:11px;color:#fcd34d;">
+              Exercises cannot be deleted from the Workout tab. To remove an exercise, go to the <strong>Plan</strong> tab.
+            </div>
+            <button type="submit" class="primary btn-block">Save Changes</button>
+          </form>
+        `);
+      };
+
+      window.saveExerciseEdit = function (e, dayId, exId) {
+        e.preventDefault();
+        try {
+          const fd = new FormData(e.target);
+          const day = state.days.find(function (d) { return d.id === dayId; });
+          const ex = day && day.exercises.find(function (x) { return x.id === exId; });
+          if (!ex) return;
+          ex.name = String(fd.get('name') || '').trim() || ex.name;
+          ex.muscle = String(fd.get('muscle') || '').trim() || ex.muscle;
+          ex.sets = Math.max(1, Math.min(8, Number(fd.get('sets')) || ex.sets));
+          ex.reps = String(fd.get('reps') || '').trim() || ex.reps;
+          ex.rir = String(fd.get('rir') || '').trim() || ex.rir;
+          ex.tempo = String(fd.get('tempo') || '').trim() || ex.tempo;
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('Exercise updated');
+        } catch (err) {
+          showError('Save exercise error: ' + err.message);
+        }
+      };
+
+      window.openAddExerciseModal = function (dayId) {
+        openModal('Add Exercise', `
+          <form class="stack" onsubmit="addExerciseToDay(event, '${esc(dayId)}')">
+            <div><label>Exercise Name</label><input name="name" required placeholder="e.g. Cable Chest Fly" /></div>
+            <div class="grid-2">
+              <div><label>Muscle / Focus</label><input name="muscle" value="Accessory" /></div>
+              <div><label>Sets</label><input type="number" name="sets" min="1" max="8" value="3" /></div>
+            </div>
+            <div class="grid-3">
+              <div><label>Reps</label><input name="reps" value="10–15" /></div>
+              <div><label>RIR</label><input name="rir" value="1–2" /></div>
+              <div><label>Tempo</label><input name="tempo" value="MC" /></div>
+            </div>
+            <button type="submit" class="primary btn-block">Add Exercise</button>
+          </form>
+        `);
+      };
+
+      window.addExerciseToDay = function (e, dayId) {
+        e.preventDefault();
+        try {
+          const fd = new FormData(e.target);
+          const day = state.days.find(function (d) { return d.id === dayId; });
+          if (!day) return;
+          day.exercises.push({
+            id: 'ex_' + Date.now(),
+            name: String(fd.get('name') || '').trim(),
+            muscle: String(fd.get('muscle') || '').trim() || 'Accessory',
+            sets: Math.max(1, Math.min(8, Number(fd.get('sets')) || 3)),
+            reps: String(fd.get('reps') || '').trim() || '10–15',
+            rir: String(fd.get('rir') || '').trim() || '1–2',
+            tempo: String(fd.get('tempo') || '').trim() || 'MC'
+          });
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('Exercise added');
+        } catch (err) {
+          showError('Add exercise error: ' + err.message);
+        }
+      };
+
+      /* =========================================================
+         2. FUEL TAB + OFFLINE VEG NUTRITION AUTO-CALCULATOR
+         ========================================================= */
+      const VEG_NUTRITION_DB = [
+        { keys: ['whey', 'protein shake', 'plant protein', 'isolate'], perUnit: true, unit: 'scoop', p: 24, c: 125 },
+        { keys: ['paneer'], p: 18, c: 265 },
+        { keys: ['soya', 'soy chunk', 'soy'], p: 52, c: 340 },
+        { keys: ['tofu'], p: 10.5, c: 90 },
+        { keys: ['greek yogurt', 'hung curd'], p: 9, c: 70 },
+        { keys: ['curd', 'dahi', 'yogurt'], p: 4, c: 62 },
+        { keys: ['dal', 'lentil', 'moong', 'masoor', 'toor'], p: 7, c: 115 },
+        { keys: ['rajma', 'kidney bean'], p: 8.5, c: 127 },
+        { keys: ['chana', 'chickpea', 'chole'], p: 9, c: 164 },
+        { keys: ['sprout'], p: 7, c: 100 },
+        { keys: ['peanut butter', 'pb'], p: 25, c: 590 },
+        { keys: ['peanut'], p: 25, c: 580 },
+        { keys: ['almond', 'badam'], p: 21, c: 579 },
+        { keys: ['oats'], p: 13, c: 389 },
+        { keys: ['milk', 'doodh'], p: 3.4, c: 62 },
+        { keys: ['cheese'], p: 25, c: 400 },
+        { keys: ['roti', 'chapati', 'phulka'], perUnit: true, unit: 'pc', p: 3, c: 100 },
+        { keys: ['rice', 'chawal'], p: 2.7, c: 130 },
+        { keys: ['egg'], perUnit: true, unit: 'pc', p: 6, c: 72 },
+        { keys: ['banana'], perUnit: true, unit: 'pc', p: 1.3, c: 105 },
+        { keys: ['besan', 'chilla'], perUnit: true, unit: 'pc', p: 6, c: 150 }
+      ];
+
+      function estimateNutrition(text) {
+        const raw = String(text || '').toLowerCase().trim();
+        if (!raw) return null;
+        let totalP = 0, totalC = 0, matched = false;
+        raw.split(/[,+&]+/).forEach(function (part) {
+          const seg = part.trim();
+          if (!seg) return;
+          for (let i = 0; i < VEG_NUTRITION_DB.length; i++) {
+            const item = VEG_NUTRITION_DB[i];
+            if (!item.keys.some(function (k) { return seg.indexOf(k) !== -1; })) continue;
+            const qtyMatch = seg.match(/(\d+(?:\.\d+)?)\s*(g|gm|gram|grams|ml|scoop|scoops|pc|pcs|piece|pieces|katori|bowl)?/i);
+            const qty = qtyMatch ? parseFloat(qtyMatch[1]) : (item.perUnit ? 1 : 100);
+            const unit = qtyMatch && qtyMatch[2] ? qtyMatch[2].toLowerCase() : '';
+            let factor = 1;
+            if (item.perUnit) factor = qty;
+            else if (unit === 'bowl' || unit === 'katori') factor = 1.5;
+            else factor = qty / 100;
+            totalP += item.p * factor;
+            totalC += item.c * factor;
+            matched = true;
+            break;
+          }
+        });
+        return matched ? { protein: Math.round(totalP), calories: Math.round(totalC) } : null;
+      }
+
+      window.autoFillNutrition = function (inputEl, formId) {
+        const est = estimateNutrition(inputEl.value);
+        const form = document.getElementById(formId);
+        if (!form || !est) return;
+        const pInput = form.querySelector('input[name="protein"]');
+        const cInput = form.querySelector('input[name="calories"]');
+        const hint = form.querySelector('.auto-calc-hint');
+        if (pInput) pInput.value = est.protein;
+        if (cInput) cInput.value = est.calories;
+        if (hint) {
+          hint.textContent = 'Auto-estimated: ' + est.protein + 'g protein • ' + est.calories + ' kcal (you can adjust)';
+          hint.style.color = 'var(--emerald)';
+        }
+      };
+
+      function ensureFuelDay(date) {
+        if (!state.fuelLogs[date]) {
+          const isTue = new Date(date + 'T12:00:00').getDay() === 2;
+          state.fuelLogs[date] = { waterMl: 0, fasting: isTue, sleepHrs: '', sleepQuality: 'Good', supplements: {}, meals: [] };
+        }
+        if (!state.fuelLogs[date].supplements || typeof state.fuelLogs[date].supplements !== 'object') {
+          state.fuelLogs[date].supplements = {};
+        }
+        return state.fuelLogs[date];
+      }
+
+      function renderFuel() {
+        const el = document.getElementById('viewFuel');
+        if (!el) return;
+        const date = state.selectedDate || todayISO();
+        const isToday = date === todayISO();
+        const log = ensureFuelDay(date);
+        const t = state.fuelTargets;
+        const isTuesday = new Date(date + 'T12:00:00').getDay() === 2;
+
+        const totalProtein = (log.meals || []).reduce(function (s, m) { return s + (Number(m.protein) || 0); }, 0);
+        const totalCalories = (log.meals || []).reduce(function (s, m) { return s + (Number(m.calories) || 0); }, 0);
+        const waterMl = Number(log.waterMl) || 0;
+
+        const pct = function (v, g) { return Math.min(100, Math.round((v / Math.max(1, g)) * 100)); };
+        const pPct = pct(totalProtein, t.protein);
+        const cPct = pct(totalCalories, t.calories);
+        const wPct = pct(waterMl, t.waterMl);
+
+        const presetsHtml = state.fuelPresets.map(function (pr) {
+          return `
+            <button type="button" class="subcard" onclick="addPresetMeal('${esc(pr.id)}')" style="padding:10px;text-align:left;width:100%;">
+              <div class="truncate" style="font-size:12px;font-weight:700;color:#fff;">${esc(pr.name)}</div>
+              <div class="tnum" style="font-size:11px;color:#fcd34d;margin-top:2px;">${esc(pr.protein)}g P • ${esc(pr.calories)} kcal</div>
+            </button>
+          `;
+        }).join('');
+
+        const supplementsHtml = (state.supplementsList || []).length
+          ? state.supplementsList.map(function (sup) {
+              const checked = Boolean(log.supplements && log.supplements[sup.id]);
+              return `
+                <div class="subcard row" style="padding:8px 10px;">
+                  <button type="button" class="btn-sm ${checked ? 'emerald-soft' : ''}" style="flex:1;text-align:left;" onclick="toggleSupplement('${esc(sup.id)}')">
+                    ${checked ? '✓' : '○'} ${esc(sup.name)}
+                  </button>
+                  <button type="button" class="btn-sm rose-soft" onclick="deleteSupplement('${esc(sup.id)}')">✕</button>
+                </div>
+              `;
+            }).join('')
+          : '<div class="muted" style="text-align:center;padding:8px;">No supplements or medicines added yet.</div>';
+
+        const mealsHtml = (log.meals || []).length
+          ? log.meals.map(function (m) {
+              return `
+                <div class="subcard row" style="padding:8px 10px;">
+                  <div style="min-width:0;">
+                    <div class="truncate" style="font-size:12px;font-weight:700;color:#fff;">${esc(m.name)}</div>
+                    <div class="muted">${esc(m.protein)}g P • ${esc(m.calories)} kcal${m.time ? ' • ' + esc(m.time) : ''}</div>
+                  </div>
+                  <div class="flex-row" style="flex:none;gap:5px;">
+                    <button type="button" class="btn-sm amber-soft" onclick="openMealModal('${esc(m.id)}')">Edit</button>
+                    <button type="button" class="btn-sm rose-soft" onclick="deleteMeal('${esc(m.id)}')">✕</button>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : '<div class="muted" style="text-align:center;padding:10px;">No meals logged for ' + esc(date) + '.</div>';
+
+        el.innerHTML = `
+          <div class="card stack">
+            <div class="row-wrap">
+              <div class="flex-row" style="flex:1;min-width:0;">
+                <input type="date" value="${esc(date)}" onchange="changeSelectedDate(this.value)" style="max-width:155px;padding:7px 9px;font-size:12px;" />
+                ${isToday
+                  ? '<span class="badge badge-emerald">Today</span>'
+                  : '<button type="button" class="btn-sm amber-soft" onclick="changeSelectedDate(\'' + todayISO() + '\')">Today</button>'}
+              </div>
+              <div class="flex-row">
+                <button type="button" class="btn-sm ${log.fasting ? 'active-pill' : ''}" onclick="toggleFasting()">${log.fasting ? 'Fasting: ON' : 'Fasting: OFF'}</button>
+                <button type="button" class="btn-sm" onclick="openFuelGoalsModal()">Goals</button>
+              </div>
+            </div>
+            ${isTuesday ? '<div class="badge badge-amber" style="align-self:flex-start;">Tuesday Fasting Day</div>' : ''}
+
+            <div style="margin-top:4px;">
+              <div class="row" style="font-size:12px;">
+                <span style="color:var(--emerald);font-weight:700;">Protein</span>
+                <span class="mono">${totalProtein} / ${t.protein}g (${pPct}%)</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pPct}%;background:var(--emerald);"></div></div>
+            </div>
+
+            <div>
+              <div class="row" style="font-size:12px;">
+                <span style="color:var(--amber);font-weight:700;">Calories</span>
+                <span class="mono">${totalCalories} / ${t.calories} kcal (${cPct}%)</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${cPct}%;background:var(--amber);"></div></div>
+            </div>
+
+            <div>
+              <div class="row" style="font-size:12px;">
+                <span style="color:var(--sky);font-weight:700;">Water</span>
+                <span class="mono">${waterMl} / ${t.waterMl} ml (${wPct}%)</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${wPct}%;background:var(--sky);"></div></div>
+              <div class="grid-4" style="margin-top:8px;">
+                <button type="button" class="btn-sm sky-soft" onclick="addWater(250)">+250ml</button>
+                <button type="button" class="btn-sm sky-soft" onclick="addWater(500)">+500ml</button>
+                <button type="button" class="btn-sm sky-soft" onclick="addWater(1000)">+1L</button>
+                <button type="button" class="btn-sm" onclick="resetWater()">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="row">
+              <span class="label-caps" style="color:#e2e8f0;">Sleep Tracker</span>
+              <span class="muted">${log.sleepHrs ? esc(log.sleepHrs) + ' hrs • ' + esc(log.sleepQuality || 'Good') : 'Optional'}</span>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label>Sleep Hours</label>
+                <input type="number" step="0.5" min="0" max="24" inputmode="decimal" placeholder="7.5" value="${esc(log.sleepHrs || '')}"
+                  onchange="updateSleep('sleepHrs', this.value)" onblur="updateSleep('sleepHrs', this.value)" />
+              </div>
+              <div>
+                <label>Quality</label>
+                <select onchange="updateSleep('sleepQuality', this.value)">
+                  <option value="Great" ${(log.sleepQuality || 'Good') === 'Great' ? 'selected' : ''}>Great</option>
+                  <option value="Good" ${(log.sleepQuality || 'Good') === 'Good' ? 'selected' : ''}>Good</option>
+                  <option value="Fair" ${(log.sleepQuality || 'Good') === 'Fair' ? 'selected' : ''}>Fair</option>
+                  <option value="Poor" ${(log.sleepQuality || 'Good') === 'Poor' ? 'selected' : ''}>Poor</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="row">
+              <span class="label-caps" style="color:#e2e8f0;">Supplements / Medicine (Optional)</span>
+              <button type="button" class="btn-sm sky-soft" onclick="openAddSupplementModal()">+ Add</button>
+            </div>
+            <div class="stack-sm">${supplementsHtml}</div>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="row">
+              <span class="label-caps" style="color:#e2e8f0;">Meal Presets (${state.fuelPresets.length})</span>
+              <button type="button" class="btn-sm amber-soft" onclick="openManagePresetsModal()">Manage Presets</button>
+            </div>
+            <div class="grid-2">${presetsHtml}</div>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="row">
+              <span class="label-caps" style="color:#e2e8f0;">Logged Meals</span>
+              <button type="button" class="btn-sm amber-soft" onclick="openMealModal(null)">+ Custom Meal</button>
+            </div>
+            <div class="stack-sm">${mealsHtml}</div>
+          </div>
+        `;
+      }
+
+      window.toggleFasting = function () {
+        const log = ensureFuelDay(state.selectedDate);
+        log.fasting = !log.fasting;
+        saveState();
+        renderFuel();
+      };
+
+      window.addWater = function (ml) {
+        const log = ensureFuelDay(state.selectedDate);
+        log.waterMl = Math.max(0, (Number(log.waterMl) || 0) + ml);
+        saveState();
+        renderFuel();
+        showToast('+' + ml + 'ml water');
+      };
+
+      window.resetWater = function () {
+        const log = ensureFuelDay(state.selectedDate);
+        log.waterMl = 0;
+        saveState();
+        renderFuel();
+      };
+
+      window.updateSleep = function (field, val) {
+        const log = ensureFuelDay(state.selectedDate);
+        log[field] = val;
+        saveState();
+        renderFuel();
+      };
+
+      window.toggleSupplement = function (supId) {
+        const log = ensureFuelDay(state.selectedDate);
+        log.supplements[supId] = !log.supplements[supId];
+        saveState();
+        renderFuel();
+      };
+
+      window.openAddSupplementModal = function () {
+        openModal('Add Supplement / Medicine', `
+          <form class="stack" onsubmit="saveNewSupplement(event)">
+            <div><label>Name & Dosage</label><input name="name" required placeholder="e.g. Omega-3 (1 cap)" /></div>
+            <button type="submit" class="primary btn-block">Add to Daily Checklist</button>
+          </form>
+        `);
+      };
+
+      window.saveNewSupplement = function (e) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const name = String(fd.get('name') || '').trim();
+        if (!name) return;
+        if (!Array.isArray(state.supplementsList)) state.supplementsList = [];
+        state.supplementsList.push({ id: 'sup_' + Date.now(), name: name });
+        saveState();
+        closeModal();
+        renderFuel();
+        showToast('Added ' + name);
+      };
+
+      window.deleteSupplement = function (supId) {
+        state.supplementsList = (state.supplementsList || []).filter(function (s) { return s.id !== supId; });
+        saveState();
+        renderFuel();
+        showToast('Removed from checklist');
+      };
+
+      window.addPresetMeal = function (presetId) {
+        const pr = state.fuelPresets.find(function (p) { return p.id === presetId; });
+        if (!pr) return;
+        const log = ensureFuelDay(state.selectedDate);
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        log.meals.push({ id: 'm_' + Date.now(), name: pr.name, protein: pr.protein, calories: pr.calories, time: time });
+        saveState();
+        renderFuel();
+        showToast('Added ' + pr.name);
+      };
+
+      window.openManagePresetsModal = function () {
+        const listHtml = state.fuelPresets.map(function (pr) {
+          return `
+            <div class="subcard row" style="padding:9px 10px;">
+              <div style="min-width:0;">
+                <div class="truncate" style="font-size:12px;font-weight:700;color:#fff;">${esc(pr.name)}</div>
+                <div class="muted tnum">${esc(pr.protein)}g P • ${esc(pr.calories)} kcal</div>
+              </div>
+              <div class="flex-row" style="flex:none;gap:5px;">
+                <button type="button" class="btn-sm amber-soft" onclick="openEditPresetModal('${esc(pr.id)}')">Edit</button>
+                <button type="button" class="btn-sm rose-soft" onclick="deletePresetFromManager('${esc(pr.id)}')">Del</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        openModal('Manage Presets', `
+          <div class="stack">
+            <button type="button" class="primary btn-block" onclick="openAddPresetModal()">+ Add New Preset</button>
+            <div class="stack-sm">${listHtml}</div>
+          </div>
+        `);
+      };
+
+      window.deletePresetFromManager = function (presetId) {
+        if (state.fuelPresets.length <= 1) { showToast('Keep at least 1 preset'); return; }
+        state.fuelPresets = state.fuelPresets.filter(function (p) { return p.id !== presetId; });
+        saveState();
+        renderFuel();
+        openManagePresetsModal();
+        showToast('Preset removed');
+      };
+
+      window.openAddPresetModal = function () {
+        openModal('Add Meal Preset', `
+          <form id="presetForm" class="stack" onsubmit="saveNewPreset(event)">
+            <div>
+              <label>Preset Name (type qty + food to auto-calculate)</label>
+              <input name="name" required placeholder="e.g. 150g Paneer + 2 Roti" oninput="autoFillNutrition(this, 'presetForm')" />
+              <div class="auto-calc-hint muted" style="margin-top:4px;">Supports paneer, tofu, soya, curd, whey, dal, rajma, chana, oats, roti, milk…</div>
+            </div>
+            <div class="grid-2">
+              <div><label>Protein (g)</label><input type="number" name="protein" min="0" required value="15" /></div>
+              <div><label>Calories (kcal)</label><input type="number" name="calories" min="0" required value="200" /></div>
+            </div>
+            <div class="grid-2">
+              <button type="button" onclick="openManagePresetsModal()">Back</button>
+              <button type="submit" class="primary">Save Preset</button>
+            </div>
+          </form>
+        `);
+      };
+
+      window.saveNewPreset = function (e) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.fuelPresets.push({
+          id: 'pr_' + Date.now(),
+          name: String(fd.get('name') || '').trim(),
+          protein: Number(fd.get('protein')) || 0,
+          calories: Number(fd.get('calories')) || 0
+        });
+        saveState();
+        renderFuel();
+        openManagePresetsModal();
+        showToast('Preset added');
+      };
+
+      window.openEditPresetModal = function (presetId) {
+        const pr = state.fuelPresets.find(function (p) { return p.id === presetId; });
+        if (!pr) return;
+        openModal('Edit Meal Preset', `
+          <form id="editPresetForm" class="stack" onsubmit="saveEditedPreset(event, '${esc(pr.id)}')">
+            <div>
+              <label>Preset Name (type qty + food to auto-calculate)</label>
+              <input name="name" required value="${esc(pr.name)}" oninput="autoFillNutrition(this, 'editPresetForm')" />
+              <div class="auto-calc-hint muted" style="margin-top:4px;">Edit your standardized meal anytime</div>
+            </div>
+            <div class="grid-2">
+              <div><label>Protein (g)</label><input type="number" name="protein" min="0" required value="${esc(pr.protein)}" /></div>
+              <div><label>Calories (kcal)</label><input type="number" name="calories" min="0" required value="${esc(pr.calories)}" /></div>
+            </div>
+            <div class="grid-2">
+              <button type="button" onclick="openManagePresetsModal()">Back</button>
+              <button type="submit" class="primary">Update Preset</button>
+            </div>
+          </form>
+        `);
+      };
+
+      window.saveEditedPreset = function (e, presetId) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const pr = state.fuelPresets.find(function (p) { return p.id === presetId; });
+        if (!pr) return;
+        pr.name = String(fd.get('name') || '').trim() || pr.name;
+        pr.protein = Number(fd.get('protein')) || 0;
+        pr.calories = Number(fd.get('calories')) || 0;
+        saveState();
+        renderFuel();
+        openManagePresetsModal();
+        showToast('Preset updated');
+      };
+
+      window.openMealModal = function (mealId) {
+        const log = ensureFuelDay(state.selectedDate);
+        const meal = mealId ? log.meals.find(function (m) { return m.id === mealId; }) : null;
+        openModal(meal ? 'Edit Meal' : 'Add Custom Meal', `
+          <form id="mealForm" class="stack" onsubmit="saveMeal(event, ${meal ? "'" + esc(meal.id) + "'" : 'null'})">
+            <div>
+              <label>Meal Name (type qty + food to auto-calculate)</label>
+              <input name="name" required value="${esc(meal ? meal.name : '')}" placeholder="e.g. 100g Paneer + 1 Scoop Whey" oninput="autoFillNutrition(this, 'mealForm')" />
+              <div class="auto-calc-hint muted" style="margin-top:4px;">Auto-calculates offline as you type (editable below)</div>
+            </div>
+            <div class="grid-2">
+              <div><label>Protein (g)</label><input type="number" name="protein" min="0" required value="${meal ? esc(meal.protein) : 20}" /></div>
+              <div><label>Calories (kcal)</label><input type="number" name="calories" min="0" required value="${meal ? esc(meal.calories) : 300}" /></div>
+            </div>
+            <button type="submit" class="primary btn-block">Save Meal</button>
+          </form>
+        `);
+      };
+
+      window.saveMeal = function (e, mealId) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const log = ensureFuelDay(state.selectedDate);
+        const payload = {
+          name: String(fd.get('name') || '').trim(),
+          protein: Number(fd.get('protein')) || 0,
+          calories: Number(fd.get('calories')) || 0
+        };
+        if (mealId) {
+          const target = log.meals.find(function (m) { return m.id === mealId; });
+          if (target) Object.assign(target, payload);
+        } else {
+          const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          log.meals.push(Object.assign({ id: 'm_' + Date.now(), time: time }, payload));
+        }
+        saveState();
+        closeModal();
+        renderFuel();
+        showToast('Meal saved');
+      };
+
+      window.deleteMeal = function (mealId) {
+        const log = ensureFuelDay(state.selectedDate);
+        log.meals = log.meals.filter(function (m) { return m.id !== mealId; });
+        saveState();
+        renderFuel();
+      };
+
+      window.openFuelGoalsModal = function () {
+        const t = state.fuelTargets;
+        openModal('Daily Fuel Goals', `
+          <form class="stack" onsubmit="saveFuelGoals(event)">
+            <div><label>Protein Target (g)</label><input type="number" name="protein" min="1" required value="${esc(t.protein)}" /></div>
+            <div><label>Calories Target (kcal)</label><input type="number" name="calories" min="1" required value="${esc(t.calories)}" /></div>
+            <div><label>Water Target (ml)</label><input type="number" name="waterMl" min="250" required value="${esc(t.waterMl)}" /></div>
+            <button type="submit" class="primary btn-block">Update Goals</button>
+          </form>
+        `);
+      };
+
+      window.saveFuelGoals = function (e) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.fuelTargets = {
+          protein: Math.max(1, Number(fd.get('protein')) || 125),
+          calories: Math.max(1, Number(fd.get('calories')) || 2150),
+          waterMl: Math.max(250, Number(fd.get('waterMl')) || 3000)
+        };
+        saveState();
+        closeModal();
+        renderFuel();
+        showToast('Goals updated');
+      };
+
+      /* =========================================================
+         3. INSIGHTS TAB (7d / 30d / 90d + SVG Charts + Demo Seed)
+         ========================================================= */
+      function buildSvgBars(values, color) {
+        const max = Math.max(1, Math.max.apply(null, values));
+        const w = 480, h = 92, gap = 2;
+        const barW = Math.max(3, (w - gap * values.length) / values.length);
+        const rects = values.map(function (v, i) {
+          const bh = Math.round((v / max) * (h - 10));
+          return '<rect x="' + (i * (barW + gap)).toFixed(1) + '" y="' + (h - bh) + '" width="' + barW.toFixed(1) + '" height="' + bh + '" rx="2" fill="' + color + '" opacity="0.9" />';
+        }).join('');
+        return '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:92px;display:block;">' + rects + '</svg>';
+      }
+
+      function buildWeightLineChart(points) {
+        if (!points.length) {
+          return '<div class="muted" style="text-align:center;padding:24px 8px;">Log body weight in the Body tab to see the 7-day moving average trend.</div>';
+        }
+        const vals = points.map(function (p) { return p.ma; });
+        const min = Math.min.apply(null, vals) - 0.5;
+        const max = Math.max.apply(null, vals) + 0.5;
+        const span = Math.max(1, max - min);
+        const w = 480, h = 92;
+        const coords = points.map(function (p, i) {
+          const x = points.length === 1 ? w / 2 : (i / (points.length - 1)) * (w - 20) + 10;
+          const y = h - 10 - ((p.ma - min) / span) * (h - 20);
+          return x.toFixed(1) + ',' + y.toFixed(1);
+        }).join(' ');
+        const circles = points.map(function (p, i) {
+          const x = points.length === 1 ? w / 2 : (i / (points.length - 1)) * (w - 20) + 10;
+          const y = h - 10 - ((p.ma - min) / span) * (h - 20);
+          return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3" fill="#38bdf8" />';
+        }).join('');
+        return '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:92px;display:block;">' +
+          '<polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="' + coords + '" />' +
+          circles + '</svg>';
+      }
+
+      function renderInsights() {
+        const el = document.getElementById('viewInsights');
+        if (!el) return;
+        const range = state.insightRange || '7d';
+        const daysCount = range === '90d' ? 90 : range === '30d' ? 30 : 7;
+
+        const dates = [];
+        for (let i = daysCount - 1; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          dates.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
+        }
+
+        const volSeries = dates.map(function (d) {
+          const dayMap = state.workoutLogs[d] || {};
+          let v = 0;
+          Object.keys(dayMap).forEach(function (exId) {
+            (dayMap[exId] || []).forEach(function (r) { v += (parseFloat(r.kg) || 0) * (parseFloat(r.reps) || 0); });
+          });
+          return Math.round(v);
+        });
+
+        const protSeries = dates.map(function (d) {
+          const meals = (state.fuelLogs[d] && state.fuelLogs[d].meals) || [];
+          return meals.reduce(function (s, m) { return s + (Number(m.protein) || 0); }, 0);
+        });
+
+        const totalVol = volSeries.reduce(function (a, b) { return a + b; }, 0);
+        const avgProt = Math.round(protSeries.reduce(function (a, b) { return a + b; }, 0) / Math.max(1, dates.length));
+        const activeDays = volSeries.filter(function (v) { return v > 0; }).length;
+
+        const wLogs = state.bodyLogs.filter(function (b) { return b && b.weightKg !== '' && !Number.isNaN(Number(b.weightKg)); })
+          .slice().sort(function (a, b) { return a.date.localeCompare(b.date); });
+        const maPoints = wLogs.map(function (entry, idx) {
+          const slice = wLogs.slice(Math.max(0, idx - 6), idx + 1);
+          const avg = slice.reduce(function (s, x) { return s + Number(x.weightKg); }, 0) / slice.length;
+          return { date: entry.date, ma: Number(avg.toFixed(2)) };
+        }).slice(-daysCount);
+
+        let laggingLift = 'Log 2+ sessions to detect lagging lifts.';
+        const exNames = {};
+        state.days.forEach(function (d) { d.exercises.forEach(function (e) { exNames[e.id] = e.name; }); });
+        const exVols = {};
+        dates.forEach(function (d) {
+          const dayMap = state.workoutLogs[d] || {};
+          Object.keys(dayMap).forEach(function (exId) {
+            let sum = 0;
+            (dayMap[exId] || []).forEach(function (r) { sum += (parseFloat(r.kg) || 0) * (parseFloat(r.reps) || 0); });
+            if (sum > 0) exVols[exId] = (exVols[exId] || 0) + sum;
+          });
+        });
+        const loggedIds = Object.keys(exVols);
+        if (loggedIds.length > 0) {
+          loggedIds.sort(function (a, b) { return exVols[a] - exVols[b]; });
+          const lowest = loggedIds[0];
+          laggingLift = 'Lowest volume in window: ' + (exNames[lowest] || lowest) + ' (' + Math.round(exVols[lowest]) + ' kg total)';
+        }
+
+        el.innerHTML = `
+          <div class="card stack">
+            <div class="row-wrap">
+              <div>
+                <h2 class="card-title">Analytics & Trends</h2>
+                <div class="muted">Strength volume, protein & weight moving average</div>
+              </div>
+              <div class="seg">
+                <button type="button" class="${range === '7d' ? 'active-pill' : ''}" onclick="setInsightRange('7d')">Weekly</button>
+                <button type="button" class="${range === '30d' ? 'active-pill' : ''}" onclick="setInsightRange('30d')">Monthly</button>
+                <button type="button" class="${range === '90d' ? 'active-pill' : ''}" onclick="setInsightRange('90d')">Quarterly</button>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="subcard"><div class="label-caps">Total Volume</div><div class="mono" style="font-size:14px;font-weight:800;color:var(--amber);margin-top:3px;">${totalVol.toLocaleString()} kg</div></div>
+              <div class="subcard"><div class="label-caps">Avg Protein</div><div class="mono" style="font-size:14px;font-weight:800;color:var(--emerald);margin-top:3px;">${avgProt} g/d</div></div>
+              <div class="subcard"><div class="label-caps">Active Days</div><div class="mono" style="font-size:14px;font-weight:800;color:var(--sky);margin-top:3px;">${activeDays} / ${daysCount}</div></div>
+            </div>
+
+            <div class="subcard"><div class="label-caps" style="color:#fcd34d;margin-bottom:6px;">Training Volume (kg × reps)</div>${buildSvgBars(volSeries, '#f59e0b')}</div>
+            <div class="subcard"><div class="label-caps" style="color:#6ee7b7;margin-bottom:6px;">Daily Protein Adherence (g)</div>${buildSvgBars(protSeries, '#10b981')}</div>
+            <div class="subcard"><div class="label-caps" style="color:#7dd3fc;margin-bottom:6px;">7-Day Moving Avg Weight (kg)</div>${buildWeightLineChart(maPoints)}</div>
+
+            <div class="subcard" style="border-color:var(--amber-border);background:var(--amber-soft);font-size:11.5px;color:#fcd34d;">
+              <strong>Lagging Lift Check:</strong> ${esc(laggingLift)}
+            </div>
+
+            <div class="grid-2">
+              <button type="button" class="amber-soft" onclick="seedDemoData()">Load Demo Data</button>
+              <button type="button" class="rose-soft" onclick="clearAllLogs()">Clear Logs</button>
+            </div>
+          </div>
+        `;
+      }
+
+      window.setInsightRange = function (r) { state.insightRange = r; saveState(); renderInsights(); };
+
+      window.seedDemoData = function () {
+        try {
+          const day = getDayObj();
+          for (let i = 0; i < 14; i++) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            if (i % 2 === 0) {
+              state.workoutLogs[iso] = {};
+              day.exercises.forEach(function (ex, idx) {
+                state.workoutLogs[iso][ex.id] = [
+                  { kg: 20 + idx * 4, reps: 12, done: true },
+                  { kg: 22 + idx * 4, reps: 10, done: true },
+                  { kg: 22 + idx * 4, reps: 10, done: true }
+                ];
+              });
+            }
+            const isTue = d.getDay() === 2;
+            state.fuelLogs[iso] = {
+              waterMl: isTue ? 2200 : 3000,
+              fasting: isTue,
+              sleepHrs: '7.5',
+              sleepQuality: 'Good',
+              supplements: {},
+              meals: [{ id: 'demo_' + iso, name: 'Veg salad + 100g paneer dressing', protein: isTue ? 65 : 118, calories: isTue ? 1100 : 2050, time: '18:00' }]
+            };
+            if (i % 3 === 0) {
+              state.bodyLogs = state.bodyLogs.filter(function (b) { return b.date !== iso; });
+              state.bodyLogs.push({
+                date: iso,
+                weightKg: Number((74.6 - (14 - i) * 0.08).toFixed(1)),
+                waist: state.bodyUnit === 'in' ? 32.0 : 81.3,
+                hips: state.bodyUnit === 'in' ? 38.5 : 97.8,
+                chest: state.bodyUnit === 'in' ? 37.8 : 96.0,
+                arm: state.bodyUnit === 'in' ? 13.4 : 34.0,
+                unit: state.bodyUnit
+              });
+            }
+          }
+          state.bodyLogs.sort(function (a, b) { return b.date.localeCompare(a.date); });
+          saveState();
+          renderAll();
+          showToast('14-day demo data loaded');
+        } catch (err) {
+          showError('Demo seed error: ' + err.message);
+        }
+      };
+
+      window.clearAllLogs = function () {
+        state.workoutLogs = {};
+        state.fuelLogs = {};
+        state.bodyLogs = [];
+        saveState();
+        renderAll();
+        showToast('Logs cleared');
+      };
+
+      /* =========================================================
+         4. BODY TAB (cm / in Auto-Conversion Toggle)
+         ========================================================= */
+      function convertLength(val, fromUnit, toUnit) {
+        if (val === '' || val == null) return '';
+        const num = parseFloat(val);
+        if (Number.isNaN(num)) return '';
+        if (fromUnit === toUnit) return Number(num.toFixed(1));
+        return fromUnit === 'cm' ? Number((num / 2.54).toFixed(1)) : Number((num * 2.54).toFixed(1));
+      }
+
+      window.setBodyUnit = function (newUnit) {
+        const oldUnit = state.bodyUnit === 'in' ? 'in' : 'cm';
+        if (oldUnit === newUnit) return;
+        state.bodyLogs = state.bodyLogs.map(function (entry) {
+          const u = entry.unit || oldUnit;
+          return Object.assign({}, entry, {
+            waist: convertLength(entry.waist, u, newUnit),
+            hips: convertLength(entry.hips, u, newUnit),
+            chest: convertLength(entry.chest, u, newUnit),
+            arm: convertLength(entry.arm, u, newUnit),
+            unit: newUnit
+          });
+        });
+        state.bodyUnit = newUnit;
+        saveState();
+        renderAll();
+        showToast('Converted to ' + newUnit);
+      };
+
+      function renderBody() {
+        const el = document.getElementById('viewBody');
+        if (!el) return;
+        const unit = state.bodyUnit === 'in' ? 'in' : 'cm';
+        const latest = state.bodyLogs[0] || {};
+
+        const historyHtml = state.bodyLogs.length
+          ? state.bodyLogs.slice(0, 12).map(function (b) {
+              return `
+                <div class="subcard row" style="padding:9px 11px;">
+                  <div>
+                    <div class="tnum" style="font-size:12px;font-weight:700;color:#fff;">
+                      ${esc(b.date)} • <span style="color:var(--amber);">${b.weightKg !== '' ? esc(b.weightKg) + ' kg' : '—'}</span>
+                    </div>
+                    <div class="muted tnum">
+                      Waist ${b.waist !== '' ? esc(b.waist) + unit : '—'} •
+                      Hips ${b.hips !== '' ? esc(b.hips) + unit : '—'} •
+                      Chest ${b.chest !== '' ? esc(b.chest) + unit : '—'} •
+                      Arm ${b.arm !== '' ? esc(b.arm) + unit : '—'}
+                    </div>
+                  </div>
+                  <button type="button" class="btn-sm rose-soft" onclick="deleteBodyEntry('${esc(b.date)}')">✕</button>
+                </div>
+              `;
+            }).join('')
+          : '<div class="muted" style="text-align:center;padding:12px;">No body measurements logged yet.</div>';
+
+        el.innerHTML = `
+          <div class="card stack">
+            <div class="row">
+              <div>
+                <h2 class="card-title">Body Measurements</h2>
+                <div class="muted">Auto-converts saved entries between cm and in</div>
+              </div>
+              <div class="seg">
+                <button type="button" class="${unit === 'cm' ? 'active-pill' : ''}" onclick="setBodyUnit('cm')">cm</button>
+                <button type="button" class="${unit === 'in' ? 'active-pill' : ''}" onclick="setBodyUnit('in')">in</button>
+              </div>
+            </div>
+
+            <form class="stack-sm" onsubmit="saveBodyEntry(event)">
+              <div class="grid-2">
+                <div><label>Date</label><input type="date" name="date" value="${esc(state.selectedDate)}" /></div>
+                <div><label>Weight (kg)</label><input type="number" step="0.1" inputmode="decimal" name="weightKg" value="${latest.weightKg != null ? esc(latest.weightKg) : ''}" placeholder="74.0" /></div>
+              </div>
+              <div class="grid-2">
+                <div><label>Waist (${unit})</label><input type="number" step="0.1" inputmode="decimal" name="waist" placeholder="${unit === 'cm' ? '81.0' : '32.0'}" /></div>
+                <div><label>Hips / Glutes (${unit})</label><input type="number" step="0.1" inputmode="decimal" name="hips" placeholder="${unit === 'cm' ? '98.0' : '38.5'}" /></div>
+                <div><label>Chest (${unit})</label><input type="number" step="0.1" inputmode="decimal" name="chest" placeholder="${unit === 'cm' ? '96.0' : '37.8'}" /></div>
+                <div><label>Arm (${unit})</label><input type="number" step="0.1" inputmode="decimal" name="arm" placeholder="${unit === 'cm' ? '34.0' : '13.4'}" /></div>
+              </div>
+              <button type="submit" class="primary btn-block">Save Measurement (${unit})</button>
+            </form>
+          </div>
+
+          <div class="card stack-sm">
+            <span class="label-caps" style="color:#e2e8f0;">History</span>
+            ${historyHtml}
+          </div>
+        `;
+      }
+
+      window.saveBodyEntry = function (e) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const unit = state.bodyUnit === 'in' ? 'in' : 'cm';
+        const date = String(fd.get('date') || todayISO());
+        const numOrEmpty = function (k) {
+          const v = String(fd.get(k) || '').trim();
+          return v === '' ? '' : Number(v);
+        };
+        const entry = {
+          date: date,
+          weightKg: numOrEmpty('weightKg'),
+          waist: numOrEmpty('waist'),
+          hips: numOrEmpty('hips'),
+          chest: numOrEmpty('chest'),
+          arm: numOrEmpty('arm'),
+          unit: unit
+        };
+        state.bodyLogs = [entry].concat(state.bodyLogs.filter(function (b) { return b.date !== date; }));
+        state.bodyLogs.sort(function (a, b) { return b.date.localeCompare(a.date); });
+        saveState();
+        renderAll();
+        showToast('Measurement saved');
+      };
+
+      window.deleteBodyEntry = function (date) {
+        state.bodyLogs = state.bodyLogs.filter(function (b) { return b.date !== date; });
+        saveState();
+        renderAll();
+      };
+
+      /* =========================================================
+         5. PLAN TAB (Add, Reorder, Edit, Delete, Backup/Reset)
+         ========================================================= */
+      function renderPlan() {
+        const el = document.getElementById('viewPlan');
+        if (!el) return;
+
+        const daysHtml = state.days.map(function (day) {
+          const items = day.exercises.map(function (ex, idx) {
+            return `
+              <div class="subcard row" style="padding:8px 10px;">
+                <div style="min-width:0;">
+                  <div class="truncate" style="font-size:12px;font-weight:700;color:#fff;">
+                    <span class="ex-num">${idx + 1}.</span>${esc(ex.name)}
+                  </div>
+                  <div class="muted">${esc(ex.muscle)} • ${esc(ex.sets)}×${esc(ex.reps)} • RIR ${esc(ex.rir)}</div>
+                </div>
+                <div class="flex-row" style="flex:none;">
+                  <button type="button" class="btn-sm" title="Move Up" onclick="moveExercise('${esc(day.id)}', ${idx}, -1)" ${idx === 0 ? 'disabled style="opacity:0.35;"' : ''}>↑</button>
+                  <button type="button" class="btn-sm" title="Move Down" onclick="moveExercise('${esc(day.id)}', ${idx}, 1)" ${idx === day.exercises.length - 1 ? 'disabled style="opacity:0.35;"' : ''}>↓</button>
+                  <button type="button" class="btn-sm amber-soft" onclick="openWorkoutEditModal('${esc(day.id)}', '${esc(ex.id)}')">Edit</button>
+                  <button type="button" class="btn-sm rose-soft" onclick="deleteExerciseFromPlan('${esc(day.id)}', '${esc(ex.id)}')">Del</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="card stack-sm">
+              <div class="row">
+                <strong style="font-size:12.5px;color:#fcd34d;">${esc(day.label)}</strong>
+                <button type="button" class="btn-sm sky-soft" onclick="openAddExerciseModal('${esc(day.id)}')">+ Add</button>
+              </div>
+              <div class="stack-sm">${items}</div>
+            </div>
+          `;
+        }).join('');
+
+        el.innerHTML = `
+          <div class="card stack-sm">
+            <div class="row-wrap">
+              <div>
+                <h2 class="card-title">Plan Manager & Backups</h2>
+                <div class="muted">Reorder, edit, or delete exercises safely here</div>
+              </div>
+            </div>
+            <div class="grid-3">
+              <button type="button" class="btn-sm emerald-soft" onclick="exportBackupJSON()">Export JSON</button>
+              <button type="button" class="btn-sm sky-soft" onclick="openImportModal()">Import JSON</button>
+              <button type="button" class="btn-sm rose-soft" onclick="openResetPlanModal()">Reset Plan</button>
+            </div>
+          </div>
+          ${daysHtml}
+        `;
+      }
+
+      window.moveExercise = function (dayId, idx, dir) {
+        const day = state.days.find(function (d) { return d.id === dayId; });
+        if (!day) return;
+        const next = idx + dir;
+        if (next < 0 || next >= day.exercises.length) return;
+        const tmp = day.exercises[idx];
+        day.exercises[idx] = day.exercises[next];
+        day.exercises[next] = tmp;
+        saveState();
+        renderAll();
+      };
+
+      window.deleteExerciseFromPlan = function (dayId, exId) {
+        const day = state.days.find(function (d) { return d.id === dayId; });
+        if (!day) return;
+        if (day.exercises.length <= 1) { showToast('Keep at least 1 exercise per day'); return; }
+        day.exercises = day.exercises.filter(function (e) { return e.id !== exId; });
+        saveState();
+        renderAll();
+        showToast('Exercise deleted from Plan');
+      };
+
+      window.openResetPlanModal = function () {
+        openModal('Reset 7-Day Plan?', `
+          <div class="stack">
+            <p class="muted" style="margin:0;font-size:12px;">This restores the default 7-Day Master Training Logbook without erasing your Fuel or Body history.</p>
+            <div class="grid-2">
+              <button type="button" onclick="closeModal()">Cancel</button>
+              <button type="button" class="rose-soft" onclick="confirmResetPlan()">Reset to Default</button>
+            </div>
+          </div>
+        `);
+      };
+
+      window.confirmResetPlan = function () {
+        state.days = deepClone(DEFAULT_DAYS);
+        state.selectedDayId = 'day1_upper_a';
+        saveState();
+        closeModal();
+        renderAll();
+        showToast('7-Day Master Logbook restored');
+      };
+
+      /* =========================================================
+         6. GUIDE TAB (Schedule Matrix + Posture/RIR + 12-Wk Rules + Notes)
+         ========================================================= */
+      function renderGuide() {
+        const el = document.getElementById('viewGuide');
+        if (!el) return;
+        const scheduleMatrix = state.days.map(function (d) {
+          return '<div class="subcard"><strong>' + esc(d.label) + '</strong> — <span class="muted">' + esc(d.focus) + '</span></div>';
+        }).join('');
+
+        el.innerHTML = `
+          <div class="card stack">
+            <h2 class="card-title">7-Day Master Schedule Matrix</h2>
+            <div class="stack-sm">${scheduleMatrix}</div>
+          </div>
+
+          <div class="card stack">
+            <h2 class="card-title">Posture, Pacing & Nutrition Guide</h2>
+            <div class="subcard stack-sm" style="font-size:12px;">
+              <strong style="color:var(--amber);">1. Anterior Pelvic Tilt (APT) Reset</strong>
+              <p class="muted" style="margin:0;font-size:12px;">Before every Hip Thrust, RDL, and Dead Bug, exhale softly to pull lower ribs down over your pelvis. Squeeze glutes at lockout without arching your lower back.</p>
+            </div>
+            <div class="subcard stack-sm" style="font-size:12px;">
+              <strong style="color:var(--emerald);">2. C-Type Slump Reversal</strong>
+              <p class="muted" style="margin:0;font-size:12px;">Balance pressing volume with controlled Chest-Supported Rows, Seated Cable Rows (1s pause), and Reverse Pec Deck/Face Pulls. Keep your chin tucked and shoulders depressed.</p>
+            </div>
+            <div class="subcard stack-sm" style="font-size:12px;">
+              <strong style="color:var(--sky);">3. RIR Pacing (Reps in Reserve)</strong>
+              <p class="muted" style="margin:0;font-size:12px;">Stop compound lifts with 1–2 crisp reps left in the tank to protect joints and recovery. Push isolation moves (lateral raises, hip abductions) closer to 1 RIR.</p>
+            </div>
+            <div class="subcard stack-sm" style="font-size:12px;">
+              <strong style="color:#fcd34d;">4. Veg Protein & Tuesday Fasting</strong>
+              <p class="muted" style="margin:0;font-size:12px;">On Tuesday (Day 2 OFF / Fast), stay hydrated with water + a pinch of salt/electrolytes and take an easy 20–30 min walk. On training days, hit your 14 standardized presets consistently.</p>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <h2 class="card-title">PDF 12-Week Execution Rules</h2>
+            <div class="subcard">
+              <pre class="pdf-notes">${esc(DEFAULT_PDF_SCHEDULE_TEXT)}</pre>
+            </div>
+            <div class="subcard stack-sm">
+              <label for="guideNotesArea">Custom Schedule / Coaching Notes (Saved Locally)</label>
+              <textarea id="guideNotesArea" rows="5" placeholder="Edit or paste additional coaching notes...">${esc(state.guideScheduleNotes || '')}</textarea>
+              <button type="button" class="primary btn-block" onclick="saveGuideNotes()">Save Schedule Notes</button>
+            </div>
+          </div>
+        `;
+      }
+
+      window.saveGuideNotes = function () {
+        const area = document.getElementById('guideNotesArea');
+        if (!area) return;
+        state.guideScheduleNotes = area.value;
+        saveState();
+        showToast('Schedule notes saved');
+      };
+
+      /* =========================================================
+         BOOT & AUTO-DATE ROLLOVER LISTENERS
+         ========================================================= */
+      function boot() {
+        syncDailyDateIfRolledOver();
+        updateTimerUI();
+        switchView(state.activeTab || 'workout');
+
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden && syncDailyDateIfRolledOver()) {
+            renderAll();
+            showToast('Synced to today');
+          }
+        });
+
+        setInterval(function () {
+          if (syncDailyDateIfRolledOver()) renderAll();
+        }, 60000);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>
